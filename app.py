@@ -1,4 +1,3 @@
-
 from pathlib import Path
 from html import escape
 
@@ -9,7 +8,7 @@ import joblib
 
 
 # =========================================================
-# PAGE CONFIGURATION
+# 1. PAGE CONFIGURATION
 # =========================================================
 
 st.set_page_config(
@@ -23,13 +22,13 @@ BASE_DIR = Path(__file__).resolve().parent
 
 
 # =========================================================
-# DESIGN SYSTEM
+# 2. DESIGN SYSTEM
 # =========================================================
 
 st.markdown("""
 <style>
 
-/* ---------- Global ---------- */
+/* GLOBAL */
 
 .stApp {
     background: #0c0e10;
@@ -45,14 +44,16 @@ header[data-testid="stHeader"] {
     padding: 2rem 2.5rem 4rem 2.5rem;
 }
 
-p, label, span {
-    font-family: Inter, sans-serif;
-}
-
 h1, h2, h3 {
     color: #f2f5f5 !important;
     letter-spacing: -0.7px;
 }
+
+p, label, span {
+    font-family: Inter, sans-serif;
+}
+
+/* SIDEBAR */
 
 [data-testid="stSidebar"] {
     background: #111416;
@@ -63,7 +64,7 @@ h1, h2, h3 {
     padding-top: 2rem;
 }
 
-/* ---------- Header ---------- */
+/* HEADER */
 
 .brand {
     color: #00d9a0;
@@ -96,7 +97,7 @@ h1, h2, h3 {
     margin: 25px 0;
 }
 
-/* ---------- Metric cards ---------- */
+/* METRIC CARDS */
 
 .metric-card {
     background: linear-gradient(145deg, #191f20, #121617);
@@ -128,7 +129,7 @@ h1, h2, h3 {
     margin-top: 3px;
 }
 
-/* ---------- Section headings ---------- */
+/* SECTION HEADINGS */
 
 .section-kicker {
     color: #00d9a0;
@@ -152,82 +153,7 @@ h1, h2, h3 {
     margin-top: 4px;
 }
 
-/* ---------- Movie cards ---------- */
-
-.movie-card {
-    background: linear-gradient(145deg, #191f21, #121617);
-    border: 1px solid #293234;
-    border-radius: 12px;
-    padding: 20px;
-    min-height: 175px;
-    margin-bottom: 15px;
-    transition: border-color 0.2s ease,
-                transform 0.2s ease;
-}
-
-.movie-card:hover {
-    border-color: #00b889;
-    transform: translateY(-2px);
-}
-
-.movie-rank {
-    color: #00d9a0;
-    font-size: 0.7rem;
-    font-weight: 800;
-    letter-spacing: 1.5px;
-    margin-bottom: 12px;
-}
-
-.movie-title {
-    font-size: 1.08rem;
-    font-weight: 750;
-    color: #f0f4f3;
-    line-height: 1.35;
-    margin-bottom: 8px;
-}
-
-.movie-meta {
-    color: #879293;
-    font-size: 0.78rem;
-    margin-bottom: 18px;
-}
-
-.movie-score-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 8px;
-}
-
-.movie-score-label {
-    color: #859191;
-    font-size: 0.72rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.7px;
-}
-
-.movie-score {
-    color: #00d9a0;
-    font-size: 0.95rem;
-    font-weight: 800;
-}
-
-.score-track {
-    width: 100%;
-    height: 5px;
-    background: #303a39;
-    border-radius: 10px;
-    overflow: hidden;
-}
-
-.score-fill {
-    height: 100%;
-    background: linear-gradient(90deg, #008f6b, #00e5a8);
-    border-radius: 10px;
-}
-
-/* ---------- Sidebar ---------- */
+/* SIDEBAR TEXT */
 
 .sidebar-heading {
     color: #00d9a0;
@@ -243,27 +169,29 @@ h1, h2, h3 {
     margin-bottom: 25px;
 }
 
-/* ---------- Other elements ---------- */
+/* INPUTS */
 
 .stTextInput input,
-.stSelectbox div[data-baseweb="select"] > div {
+.stSelectbox div[data-baseweb="select"] > div,
+.stMultiSelect div[data-baseweb="select"] > div {
     background: #191f20;
     border-color: #303a3b;
     color: #edf2f1;
-}
-
-.stSlider [data-baseweb="slider"] {
-    color: #00d9a0;
 }
 
 .stProgress > div > div > div > div {
     background-color: #00d9a0;
 }
 
+/* TABLE */
+
 div[data-testid="stDataFrame"] {
     border: 1px solid #293234;
     border-radius: 10px;
+    overflow: hidden;
 }
+
+/* ALERTS */
 
 div[data-testid="stAlert"] {
     background: #17221f;
@@ -271,9 +199,7 @@ div[data-testid="stAlert"] {
     border-radius: 10px;
 }
 
-hr {
-    border-color: #293234;
-}
+/* FOOTER */
 
 .footer {
     text-align: center;
@@ -283,12 +209,32 @@ hr {
     letter-spacing: 0.4px;
 }
 
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+    .block-container {
+        padding: 1.5rem 1rem 3rem 1rem;
+    }
+
+    .hero-title {
+        font-size: 2.2rem;
+    }
+
+    .metric-card {
+        padding: 14px;
+    }
+
+    .metric-value {
+        font-size: 1.4rem;
+    }
+}
+
 </style>
 """, unsafe_allow_html=True)
 
 
 # =========================================================
-# LOAD MODEL AND DATA
+# 3. LOAD MODEL AND DATA
 # =========================================================
 
 @st.cache_resource
@@ -298,48 +244,41 @@ def load_assets():
     watched_dict = joblib.load(BASE_DIR / "user_watched.joblib")
 
     movies_df = movies_df.copy()
-
-    movies_df["genres"] = movies_df["genres"].fillna("Unknown")
-    movies_df["clean_title"] = movies_df["clean_title"].fillna("Unknown Title")
+    movies_df["genres"] = movies_df["genres"].fillna("Unknown").astype(str)
+    movies_df["clean_title"] = movies_df["clean_title"].fillna("Unknown Title").astype(str)
 
     return artifacts, movies_df, watched_dict
 
 
 try:
     artifacts, df_movies, user_watched = load_assets()
-
 except FileNotFoundError as e:
     st.error(f"Required project file not found: {e}")
     st.stop()
-
 except Exception as e:
     st.error(f"Unable to load recommendation assets: {e}")
     st.stop()
 
 
 # =========================================================
-# SIDEBAR - USER CONTROLS
+# 4. SIDEBAR - USER CONTROLS
 # =========================================================
 
 with st.sidebar:
-
+    st.markdown('<div class="sidebar-heading">CINEMATCH</div>', unsafe_allow_html=True)
     st.markdown(
-        '<div class="sidebar-heading">CINEMATCH</div>',
-        unsafe_allow_html=True
-    )
-
-    st.markdown(
-        '<div class="sidebar-description">'
-        'Your personalized movie discovery engine.'
-        '</div>',
+        '<div class="sidebar-description">Your personalized movie discovery engine.</div>',
         unsafe_allow_html=True
     )
 
     st.divider()
-
     st.markdown("### Discovery Settings")
 
+    # USER SELECTION
     all_users = sorted(artifacts["user_to_idx"].keys())
+    if not all_users:
+        st.error("No users available in the model.")
+        st.stop()
 
     selected_user = st.selectbox(
         "Select User",
@@ -347,6 +286,7 @@ with st.sidebar:
         help="Choose a user from the Netflix dataset."
     )
 
+    # GENRE SELECTION
     genre_values = (
         df_movies["genres"]
         .str.split("|")
@@ -357,14 +297,19 @@ with st.sidebar:
     )
 
     all_genres = sorted(
-        [g for g in genre_values if g and g != "(no genres listed)"]
+        genre for genre in genre_values
+        if genre and genre not in ("Unknown", "(no genres listed)")
     )
 
-    selected_genre = st.selectbox(
-        "Filter by Genre",
-        ["All Genres"] + all_genres
+    selected_genres = st.multiselect(
+        "Select Your Genres",
+        options=all_genres,
+        default=[],
+        placeholder="Choose one or more genres...",
+        help="Select multiple genres. Movies matching at least one selected genre will be recommended."
     )
 
+    # NUMBER OF RECOMMENDATIONS
     top_n = st.slider(
         "Number of Recommendations",
         min_value=5,
@@ -373,128 +318,112 @@ with st.sidebar:
         step=5
     )
 
+    # MOVIE SEARCH
     title_search = st.text_input(
         "Search Movie Title",
-        placeholder="e.g. Inception..."
+        placeholder="e.g. Toy Story..."
     )
 
     st.divider()
 
+    # MODEL INFORMATION
     st.markdown("### About the Model")
-
     st.caption("Recommendation Algorithm")
-
     st.markdown("**Truncated Singular Value Decomposition**")
-
-    st.caption(
-        "Collaborative filtering using latent user and movie factors."
-    )
+    st.caption("Collaborative filtering using latent user and movie factors.")
 
     with st.expander("Technical Details"):
-
         st.write("Dataset: Netflix Prize / Movie Metadata")
-
-        st.write(
-            f"Users: {len(artifacts['user_to_idx']):,}"
-        )
-
-        st.write(
-            f"Movies: {len(artifacts['idx_to_movie']):,}"
-        )
-
-        st.write(
-            f"Latent factors: {artifacts['user_factors'].shape[1]}"
-        )
+        st.write(f"Users: {len(artifacts['user_to_idx']):,}")
+        st.write(f"Movies: {len(artifacts['idx_to_movie']):,}")
+        st.write(f"Latent Factors: {artifacts['user_factors'].shape[1]}")
 
     st.divider()
-
     st.caption("CINEMATCH · ML PROJECT")
 
 
 # =========================================================
-# HEADER
+# 5. MAIN HEADER
 # =========================================================
 
+st.markdown('<div class="brand">CINEMATCH / MOVIE INTELLIGENCE</div>', unsafe_allow_html=True)
 st.markdown(
-    '<div class="brand">CINEMATCH / MOVIE INTELLIGENCE</div>',
+    '<div class="hero-title">Discover your next<br>favorite movie.</div>',
     unsafe_allow_html=True
 )
-
 st.markdown(
-    '<div class="hero-title">Discover your next<br>'
-    'favorite movie.</div>',
+    '<div class="hero-description">Personalized recommendations powered by collaborative filtering.</div>',
     unsafe_allow_html=True
 )
-
-st.markdown(
-    '<div class="hero-description">'
-    'Personalized recommendations powered by collaborative filtering.'
-    '</div>',
-    unsafe_allow_html=True
-)
-
 st.markdown('<div class="hero-line"></div>', unsafe_allow_html=True)
 
 
 # =========================================================
-# RECOMMENDATION ENGINE
+# 6. SVD RECOMMENDATION ENGINE
 # =========================================================
 
 u_idx = artifacts["user_to_idx"][selected_user]
-
 user_avg = float(artifacts["user_means"][u_idx])
 
 pred_scores = user_avg + np.dot(
     artifacts["user_factors"][u_idx],
     artifacts["movie_factors"]
 )
-
 pred_scores = np.clip(pred_scores, 1.0, 5.0)
 
 watched_set = set(user_watched.get(selected_user, []))
-
 movie_lookup = df_movies.set_index("movieId").to_dict("index")
+movie_to_idx = {
+    int(m_id): int(idx)
+    for idx, m_id in (
+        artifacts["idx_to_movie"].items()
+        if isinstance(artifacts["idx_to_movie"], dict)
+        else enumerate(artifacts["idx_to_movie"])
+    )
+}
+
+idx_to_movie = artifacts["idx_to_movie"]
+if isinstance(idx_to_movie, dict):
+    idx_to_movie = {int(k): v for k, v in idx_to_movie.items()}
 
 ranked_indices = np.argsort(pred_scores)[::-1]
+search_query = title_search.strip()
 
 recs = []
 
 for m_idx in ranked_indices:
+    if isinstance(idx_to_movie, dict):
+        m_id = idx_to_movie.get(int(m_idx))
+    else:
+        m_id = idx_to_movie[int(m_idx)] if int(m_idx) < len(idx_to_movie) else None
 
-    m_id = artifacts["idx_to_movie"][m_idx]
-
-    if m_id in watched_set or m_id not in movie_lookup:
+    if m_id is None or m_id in watched_set or m_id not in movie_lookup:
         continue
 
     info = movie_lookup[m_id]
+    movie_genres = str(info["genres"]).split("|")
 
-    if (
-        selected_genre != "All Genres"
-        and selected_genre not in str(info["genres"]).split("|")
-    ):
+    # Genre filtering: match ANY selected genre
+    if selected_genres and not any(genre in movie_genres for genre in selected_genres):
         continue
 
     title = str(info["clean_title"])
 
-    if (
-        title_search.strip()
-        and title_search.strip().casefold() not in title.casefold()
-    ):
+    # Movie title search
+    if search_query and search_query.casefold() not in title.casefold():
         continue
 
     release_year = info.get("release_year")
+    year = int(release_year) if pd.notnull(release_year) else "Year unknown"
 
-    year = (
-        int(release_year)
-        if pd.notnull(release_year)
-        else "Year unknown"
-    )
+    matched_genres = [genre for genre in movie_genres if genre in selected_genres]
 
     recs.append({
         "Title": title,
         "Year": year,
         "Genres": str(info["genres"]).replace("|", " · "),
         "Score": round(float(pred_scores[m_idx]), 2),
+        "Matched Genres": matched_genres,
         "Movie ID": m_id
     })
 
@@ -503,23 +432,16 @@ for m_idx in ranked_indices:
 
 
 # =========================================================
-# USER OVERVIEW
+# 7. USER PROFILE OVERVIEW
 # =========================================================
 
-st.markdown(
-    '<div class="section-kicker">YOUR PROFILE</div>',
-    unsafe_allow_html=True
-)
-
+st.markdown('<div class="section-kicker">YOUR PROFILE</div>', unsafe_allow_html=True)
 st.markdown(
     f'<div class="section-heading">Welcome, User #{escape(str(selected_user))}</div>',
     unsafe_allow_html=True
 )
-
 st.markdown(
-    '<div class="section-description">'
-    'Here is a snapshot of your movie preferences.'
-    '</div>',
+    '<div class="section-description">Here is a snapshot of your movie preferences.</div>',
     unsafe_allow_html=True
 )
 
@@ -535,186 +457,158 @@ metrics = [
 ]
 
 for col, label, value, subtitle in metrics:
-
     with col:
-
-        st.markdown(
-            f"""
-            <div class="metric-card">
-                <div class="metric-label">{escape(label)}</div>
-                <div class="metric-value">{escape(str(value))}</div>
-                <div class="metric-subtitle">{escape(subtitle)}</div>
-            </div>
-            """,
-            unsafe_allow_html=True
-        )
+        metric_html = f"""
+<div class="metric-card">
+<div class="metric-label">{escape(label)}</div>
+<div class="metric-value">{escape(str(value))}</div>
+<div class="metric-subtitle">{escape(subtitle)}</div>
+</div>
+"""
+        st.markdown(metric_html, unsafe_allow_html=True)
 
 
 # =========================================================
-# RECOMMENDATIONS
+# 8. RECOMMENDATION SECTION - NATIVE STREAMLIT UI
 # =========================================================
 
 st.write("")
-st.markdown('<div class="hero-line"></div>', unsafe_allow_html=True)
+st.divider()
 
-left, right = st.columns([3, 1])
+st.markdown('<div class="section-kicker">CURATED FOR YOU</div>', unsafe_allow_html=True)
+st.markdown('<div class="section-heading">What Should You Watch?</div>', unsafe_allow_html=True)
 
-with left:
+if selected_genres:
+    st.caption("Selected genres: " + " · ".join(selected_genres))
+else:
+    st.caption("Explore recommendations across all genres.")
 
-    st.markdown(
-        '<div class="section-kicker">CURATED FOR YOU</div>',
-        unsafe_allow_html=True
-    )
-
-    st.markdown(
-        '<div class="section-heading">Recommended Movies</div>',
-        unsafe_allow_html=True
-    )
-
-    st.markdown(
-        '<div class="section-description">'
-        'Ranked by predicted user preference. Already-watched movies are excluded.'
-        '</div>',
-        unsafe_allow_html=True
-    )
-
-with right:
-
-    st.markdown("")
-
-    st.caption(
-        f"{len(recs)} matching titles"
-    )
-
+st.caption(f"{len(recs)} matching movies · Ranked by predicted preference")
+st.write("")
 
 if recs:
-
-    # Display cards in two columns.
-
     for i in range(0, len(recs), 2):
-
-        cols = st.columns(2)
+        cols = st.columns(2, gap="medium")
 
         for j, col in enumerate(cols):
-
             idx = i + j
-
             if idx >= len(recs):
                 break
 
             movie = recs[idx]
 
-            score_percent = movie["Score"] / 5 * 100
-
             with col:
+                with st.container(border=True):
+                    st.caption(f"TOP PICK / {idx + 1:02d}")
+                    st.subheader(movie["Title"])
+                    st.caption(f'{movie["Year"]} · {movie["Genres"]}')
 
-                st.markdown(
-                    f"""
-                    <div class="movie-card">
+                    st.divider()
 
-                        <div class="movie-rank">
-                            TOP PICK / {idx + 1:02d}
-                        </div>
+                    st.metric(
+                        label="Predicted Rating",
+                        value=f'{movie["Score"]:.2f} / 5.00'
+                    )
+                    st.progress(movie["Score"] / 5.0)
 
-                        <div class="movie-title">
-                            {escape(movie["Title"])}
-                        </div>
+                    with st.expander("Why this movie?"):
+                        st.write(
+                            "The SVD model ranked this movie using "
+                            "the selected user's learned preferences "
+                            "and the movie's latent factors."
+                        )
 
-                        <div class="movie-meta">
-                            {escape(str(movie["Year"]))}
-                            &nbsp; · &nbsp;
-                            {escape(movie["Genres"])}
-                        </div>
+                        if movie["Matched Genres"]:
+                            st.write(
+                                "**Matching genres:** "
+                                + ", ".join(movie["Matched Genres"])
+                            )
+                        else:
+                            st.write(
+                                "**Genre selection:** "
+                                "Recommendations across all genres."
+                            )
 
-                        <div class="movie-score-row">
-
-                            <div class="movie-score-label">
-                                Predicted Rating
-                            </div>
-
-                            <div class="movie-score">
-                                {movie["Score"]:.2f} / 5
-                            </div>
-
-                        </div>
-
-                        <div class="score-track">
-                            <div class="score-fill"
-                                style="width: {score_percent}%;">
-                            </div>
-                        </div>
-
-                    </div>
-                    """,
-                    unsafe_allow_html=True
-                )
+                        st.write(f'**Recommendation rank:** #{idx + 1}')
 
 else:
+    # Check if the searched movie exists in the user's already-watched list or catalog
+    watched_matches = []
+    unmatched_genre_matches = []
 
-    st.info(
-        "No matching unwatched movies found. "
-        "Try changing your genre or title search."
-    )
+    if search_query:
+        for m_id, info in movie_lookup.items():
+            title_str = str(info["clean_title"])
+            if search_query.casefold() in title_str.casefold():
+                m_idx = movie_to_idx.get(int(m_id))
+                score_txt = f" (Predicted: {pred_scores[m_idx]:.2f}/5)" if m_idx is not None else ""
+                if m_id in watched_set:
+                    watched_matches.append(f"{title_str}{score_txt}")
+                else:
+                    unmatched_genre_matches.append(title_str)
+
+    if watched_matches:
+        st.info(
+            f"**Already Watched by User #{selected_user}:** {', '.join(watched_matches[:5])}. "
+            "Recommendations exclude movies already in Watch History—clear the search box to view unwatched Top Picks."
+        )
+    elif unmatched_genre_matches and selected_genres:
+        st.info(
+            f"Found **{', '.join(unmatched_genre_matches[:5])}**, but it doesn't match your selected genres "
+            f"({', '.join(selected_genres)}). Clear the genre filter to view it."
+        )
+    else:
+        st.info(
+            "No matching unwatched movies found. "
+            "Try a different title, select more genres, or clear your search filter."
+        )
 
 
 # =========================================================
-# WATCH HISTORY
+# 9. WATCH HISTORY
 # =========================================================
 
 st.write("")
 st.markdown('<div class="hero-line"></div>', unsafe_allow_html=True)
-
+st.markdown('<div class="section-kicker">YOUR COLLECTION</div>', unsafe_allow_html=True)
+st.markdown('<div class="section-heading">Watch History</div>', unsafe_allow_html=True)
 st.markdown(
-    '<div class="section-kicker">YOUR COLLECTION</div>',
+    f'<div class="section-description">Previously watched movies for User #{escape(str(selected_user))}.</div>',
     unsafe_allow_html=True
 )
 
-st.markdown(
-    '<div class="section-heading">Watch History</div>',
-    unsafe_allow_html=True
-)
+st.write("")
 
-st.markdown(
-    '<div class="section-description">'
-    'A sample of movies previously recorded for this user.'
-    '</div>',
-    unsafe_allow_html=True
+sorted_watched = sorted(
+    watched_set,
+    key=lambda m: str(movie_lookup.get(m, {}).get("clean_title", "")).casefold()
 )
 
 history_rows = []
-
-# Sorting makes the displayed sample consistent between reruns.
-sorted_watched = sorted(
-    watched_set,
-    key=lambda m: str(
-        movie_lookup.get(m, {}).get("clean_title", "")
-    ).casefold()
-)
-
-for m in sorted_watched[:20]:
-
+for m in sorted_watched:
     if m not in movie_lookup:
         continue
 
     info = movie_lookup[m]
+    title_str = str(info["clean_title"])
+
+    # Also filter Watch History when user searches a title
+    if search_query and search_query.casefold() not in title_str.casefold():
+        continue
 
     release_year = info.get("release_year")
-
-    year = (
-        int(release_year)
-        if pd.notnull(release_year)
-        else None
-    )
+    year = int(release_year) if pd.notnull(release_year) else None
 
     history_rows.append({
-        "Movie Title": info["clean_title"],
+        "Movie Title": title_str,
         "Year": year,
         "Genres": str(info["genres"]).replace("|", " · ")
     })
 
+    if not search_query and len(history_rows) >= 20:
+        break
 
 if history_rows:
-
     hist_df = pd.DataFrame(history_rows)
 
     st.dataframe(
@@ -723,40 +617,32 @@ if history_rows:
         hide_index=True,
         height=min(400, 45 + len(hist_df) * 38),
         column_config={
-            "Movie Title": st.column_config.TextColumn(
-                "Movie Title",
-                width="large"
-            ),
-            "Year": st.column_config.NumberColumn(
-                "Release Year",
-                format="%d",
-                width="small"
-            ),
-            "Genres": st.column_config.TextColumn(
-                "Genres",
-                width="large"
-            )
+            "Movie Title": st.column_config.TextColumn("Movie Title", width="large"),
+            "Year": st.column_config.NumberColumn("Release Year", format="%d", width="small"),
+            "Genres": st.column_config.TextColumn("Genres", width="large")
         }
     )
 
-    st.caption(
-        f"Showing {len(history_rows)} of "
-        f"{len(watched_set):,} recorded movies."
-    )
-
+    if search_query:
+        st.caption(f"Showing {len(history_rows)} matching title(s) in Watch History.")
+    else:
+        st.caption(f"Showing {len(history_rows)} of {len(watched_set):,} recorded movies.")
 else:
-
-    st.info("No watch history is available for this user.")
+    if search_query:
+        st.info(f"No movies matching '{search_query}' in User #{selected_user}'s Watch History.")
+    else:
+        st.info("No watch history available for this user.")
 
 
 # =========================================================
-# FOOTER
+# 10. FOOTER
 # =========================================================
 
 st.markdown(
     """
     <div class="footer">
-        CINEMATCH · POWERED BY MACHINE LEARNING<br>
+        CINEMATCH · POWERED BY MACHINE LEARNING
+        <br>
         PERSONALIZED DISCOVERY THROUGH COLLABORATIVE FILTERING
     </div>
     """,
